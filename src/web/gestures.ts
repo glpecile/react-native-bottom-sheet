@@ -266,7 +266,9 @@ export class SheetGestures {
     const currentTy = host.snapping.currentTranslateY();
     const canMoveSheet =
       dy < 0 ? currentTy > range.minTy + 0.5 : currentTy < range.maxTy - 0.5;
-    if (gesture.chain.length === 0) return canMoveSheet;
+    // Outside a scrollable, the sheet rubber-bands up past its largest detent.
+    if (gesture.chain.length === 0)
+      return dy < 0 ? currentTy > 0.5 : canMoveSheet;
 
     const level = coordinationLevel(dy, host.requireConfig());
     if (level === COORDINATION_NONE || !canMoveSheet) return false;

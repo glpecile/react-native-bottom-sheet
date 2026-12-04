@@ -48,9 +48,9 @@ class BottomSheetHostViewReleaseProjectionTest {
   }
 
   @Test
-  fun `a drag past the largest detent follows with tension and settles back on it`() {
-    withSheet(listOf(0.0, 300.0, 600.0)) { sheet, listener ->
-      sheet.drag(-700f to 700L, 0f to 300L)
+  fun `a drag up from rest on the largest detent follows with tension and settles back on it`() {
+    withSheet(listOf(0.0, 300.0, 600.0), index = 2, contentTakesTouches = true) { sheet, listener ->
+      sheet.drag(-400f to 400L, 0f to 300L)
 
       val highest = listener.positions.max()
       assertTrue("moved past the detent: $highest", highest > 600.0)
@@ -95,6 +95,10 @@ class BottomSheetHostViewReleaseProjectionTest {
 
   private fun withSheet(
     detents: List<Double>,
+    index: Int = if (detents.size > 2) 1 else 0,
+    // Like React Native content, take the touch down, so a drag reaches the sheet only through
+    // onInterceptTouchEvent.
+    contentTakesTouches: Boolean = false,
     block: (BottomSheetHostView, RecordingListener) -> Unit,
   ) {
     val controller = Robolectric.buildActivity(Activity::class.java).setup()
@@ -104,8 +108,8 @@ class BottomSheetHostViewReleaseProjectionTest {
     try {
       sheet.animateIn = false
       sheet.setDetents(detents.map { mapOf("value" to it, "kind" to "points") })
-      sheet.setIndex(if (detents.size > 2) 1 else 0)
-      val content = FrameLayout(activity)
+      sheet.setIndex(index)
+      val content = FrameLayout(activity).apply { isClickable = contentTakesTouches }
       sheet.addSheetChild(content, 0)
       activity.setContentView(sheet, ViewGroup.LayoutParams(WIDTH_PX, HEIGHT_PX))
       layout(sheet, content)

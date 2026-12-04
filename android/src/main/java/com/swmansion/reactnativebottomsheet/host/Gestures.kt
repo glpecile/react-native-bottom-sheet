@@ -85,9 +85,11 @@ internal class Gestures(
           val claimsSideways = touchedHit != null && !touchedHit.throughHorizontalScroller
           if (!claimsSideways && abs(dy) <= abs(dx)) return false
 
+          // Outside a scrollable, the sheet rubber-bands up past its largest detent.
           val canMoveSheet =
             if (dy < 0) {
-              state.sheetContainer.translationY > dragRange.start + 1f
+              state.sheetContainer.translationY >
+                (if (touchedHit == null) 0f else dragRange.start) + 1f
             } else {
               state.sheetContainer.translationY < dragRange.endInclusive - 1f
             }
@@ -107,7 +109,7 @@ internal class Gestures(
               return false
             }
           }
-          if (!snapping.isAtMaxDragCandidate(state.targetIndex)) {
+          if (touchedHit == null || !snapping.isAtMaxDragCandidate(state.targetIndex)) {
             lastTouchY = y
             announceGestureTakeover(event)
             return true
@@ -178,7 +180,8 @@ internal class Gestures(
         val dragRange = state.activeDragRange ?: snapping.draggableRange(state.panStartingIndex)
         // Past the largest detent the sheet follows with tension and settles back on release.
         val rawTy =
-          (if (overdrag > 0f) dragRange.start - overdrag else state.sheetContainer.translationY) + dy
+          (if (overdrag > 0f) dragRange.start - overdrag else state.sheetContainer.translationY) +
+            dy
         overdrag = (dragRange.start - rawTy).coerceAtLeast(0f)
         val newTy =
           if (overdrag > 0f) {

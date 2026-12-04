@@ -110,11 +110,11 @@ extension BottomSheetHostingView {
       let rawTy = (panOverdrag > 0 ? minTy - panOverdrag : sheetContainer.transform.ty) + delta
       panOverdrag =
         activeScrollCoordinationLevel == .handoff && !activeScrollViewStates.isEmpty
-        ? 0 : max(0, minTy - rawTy)
+          ? 0 : max(0, minTy - rawTy)
       let newTy =
         panOverdrag > 0
-        ? minTy - rubberBand(panOverdrag, dimension: minTy)
-        : max(minTy, min(maxTy, rawTy))
+          ? minTy - rubberBand(panOverdrag, dimension: minTy)
+          : max(minTy, min(maxTy, rawTy))
       if abs(newTy - sheetContainer.transform.ty) > .ulpOfOne {
         cancelContentTouchesForPanIfNeeded()
         didMoveSheetDuringPan = true
@@ -228,11 +228,11 @@ extension BottomSheetHostingView {
 
     guard !initialScrollViewStates.isEmpty else {
       // Outside a scrollable, the sheet owns any direction in which it has a
-      // detent available.
+      // detent available, and rubber-bands up past its largest detent.
       let range = draggableRange(including: targetIndex)
       let currentTy = sheetContainerHeight - currentSheetHeight
       return verticalDirection < 0
-        ? currentTy > range.minTy + 0.5
+        ? currentTy > 0.5
         : currentTy < range.maxTy - 0.5
     }
 
