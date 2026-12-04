@@ -113,7 +113,7 @@ extension BottomSheetHostingView {
           ? 0 : max(0, minTy - rawTy)
       let newTy =
         panOverdrag > 0
-          ? minTy - rubberBand(panOverdrag, dimension: minTy)
+          ? minTy - rubberBand(panOverdrag, limit: min(overdragLimit, minTy))
           : max(minTy, min(maxTy, rawTy))
       if abs(newTy - sheetContainer.transform.ty) > .ulpOfOne {
         cancelContentTouchesForPanIfNeeded()
@@ -365,9 +365,17 @@ extension BottomSheetHostingView: UIGestureRecognizerDelegate {
   }
 }
 
+/// UIScrollView's rubber band: the share of the drag the sheet follows at first.
+private let rubberBandCoefficient: CGFloat = 0.55
+
+/// How far past its largest detent the sheet can lift, as
+/// UISheetPresentationController measured on iOS 26.5, whatever the room above
+/// the detent.
+private let overdragLimit: CGFloat = 110
+
 /// How far a drag `over` the sheet's largest detent moves it: UIScrollView's
-/// rubber band, following at 0.55 and approaching `dimension`, the room above
-/// that detent, so the sheet never lifts off the bottom edge.
-private func rubberBand(_ over: CGFloat, dimension: CGFloat) -> CGFloat {
-  dimension > 0 ? (1 - 1 / (over * 0.55 / dimension + 1)) * dimension : 0
+/// rubber band, which approaches `limit`. Pass at most the room above the
+/// detent, so the sheet never lifts off the bottom edge.
+private func rubberBand(_ over: CGFloat, limit: CGFloat) -> CGFloat {
+  limit > 0 ? (1 - 1 / (over * rubberBandCoefficient / limit + 1)) * limit : 0
 }

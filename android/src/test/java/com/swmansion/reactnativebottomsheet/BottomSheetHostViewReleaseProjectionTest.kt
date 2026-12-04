@@ -54,7 +54,7 @@ class BottomSheetHostViewReleaseProjectionTest {
 
       val highest = listener.positions.max()
       assertTrue("moved past the detent: $highest", highest > 600.0)
-      assertTrue("with tension: $highest", highest < 600.0 + 400.0 * 0.55)
+      assertTrue("within the overdrag limit: $highest", highest < 600.0 + 110.0)
       assertEquals(listOf(2), listener.indexChanges)
     }
   }

@@ -1,6 +1,12 @@
 /// <reference lib="dom" />
 
-import { clamp, isScrollbarHit, isTextEditingTarget, rubberBand } from './dom';
+import {
+  clamp,
+  isScrollbarHit,
+  isTextEditingTarget,
+  OVERDRAG_LIMIT,
+  rubberBand,
+} from './dom';
 import {
   isAtStart,
   COORDINATION_HANDOFF,
@@ -414,7 +420,8 @@ export class SheetGestures {
         : Math.max(0, range.minTy - rawTy);
     const newTy =
       gesture.overdrag > 0
-        ? range.minTy - rubberBand(gesture.overdrag, range.minTy)
+        ? range.minTy -
+          rubberBand(gesture.overdrag, Math.min(OVERDRAG_LIMIT, range.minTy))
         : clamp(rawTy, range.minTy, range.maxTy);
     if (Math.abs(newTy - host.translateY) > Number.EPSILON) {
       gesture.didMoveSheet = true;

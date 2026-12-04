@@ -16,11 +16,21 @@ export const readSafeAreaTop = (() => {
   };
 })();
 
+// UIScrollView's rubber band: the share of the drag the sheet follows at first.
+const RUBBER_BAND_COEFFICIENT = 0.55;
+
+// How far past its largest detent the sheet can lift, as
+// UISheetPresentationController measured on iOS 26.5, whatever the room above
+// the detent.
+export const OVERDRAG_LIMIT = 110;
+
 // How far a drag `over` the sheet's largest detent moves it: UIScrollView's
-// rubber band, following at 0.55 and approaching `dimension`, the room above
-// that detent, so the sheet never lifts off the bottom edge.
-export const rubberBand = (over: number, dimension: number) =>
-  dimension > 0 ? (1 - 1 / ((over * 0.55) / dimension + 1)) * dimension : 0;
+// rubber band, which approaches `limit`. Pass at most the room above the
+// detent, so the sheet never lifts off the bottom edge.
+export const rubberBand = (over: number, limit: number) =>
+  limit > 0
+    ? (1 - 1 / ((over * RUBBER_BAND_COEFFICIENT) / limit + 1)) * limit
+    : 0;
 
 // Presses on a scrollbar drag it rather than the sheet.
 export const isScrollbarHit = (event: PointerEvent) => {

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import com.facebook.react.uimanager.RootView
 import kotlin.math.abs
+import kotlin.math.min
 
 /** The touch stream: scrim presses, the sheet's own drags, and the takeover from children. */
 internal class Gestures(
@@ -185,7 +186,8 @@ internal class Gestures(
         overdrag = (dragRange.start - rawTy).coerceAtLeast(0f)
         val newTy =
           if (overdrag > 0f) {
-            dragRange.start - rubberBand(overdrag, dragRange.start)
+            dragRange.start -
+              rubberBand(overdrag, min(OVERDRAG_LIMIT_DP * state.density, dragRange.start))
           } else {
             rawTy.coerceAtMost(dragRange.endInclusive)
           }
@@ -284,10 +286,17 @@ internal class Gestures(
   }
 }
 
+// UIScrollView's rubber band: the share of the drag the sheet follows at first.
+private const val RUBBER_BAND_COEFFICIENT = 0.55f
+
+// How far past its largest detent the sheet can lift, as UISheetPresentationController measured
+// on iOS 26.5, whatever the room above the detent.
+private const val OVERDRAG_LIMIT_DP = 110f
+
 /**
- * How far a drag [over] the sheet's largest detent moves it: UIScrollView's rubber band, following
- * at 0.55 and approaching [dimension], the room above that detent, so the sheet never lifts off the
+ * How far a drag [over] the sheet's largest detent moves it: UIScrollView's rubber band, which
+ * approaches [limit]. Pass at most the room above the detent, so the sheet never lifts off the
  * bottom edge.
  */
-internal fun rubberBand(over: Float, dimension: Float): Float =
-  if (dimension > 0f) (1f - 1f / (over * 0.55f / dimension + 1f)) * dimension else 0f
+internal fun rubberBand(over: Float, limit: Float): Float =
+  if (limit > 0f) (1f - 1f / (over * RUBBER_BAND_COEFFICIENT / limit + 1f)) * limit else 0f
