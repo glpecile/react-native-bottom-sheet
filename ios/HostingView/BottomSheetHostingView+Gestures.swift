@@ -169,7 +169,10 @@ extension BottomSheetHostingView {
         resumeInterruptedSpring()
         return
       }
-      let currentHeight = maxHeight - sheetContainer.transform.ty
+      // A release past the largest detent resolves as if from that detent, so
+      // a flick down still moves one detent along.
+      let range = activeDragRange ?? draggableRange(including: panStartingIndex)
+      let currentHeight = maxHeight - max(sheetContainer.transform.ty, range.minTy)
       let index =
         activeDragDetentSpecs.flatMap {
           $0.count == detentSpecs.count ? $0 : nil

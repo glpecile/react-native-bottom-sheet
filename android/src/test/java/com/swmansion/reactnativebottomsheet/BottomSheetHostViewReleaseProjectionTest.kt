@@ -59,6 +59,15 @@ class BottomSheetHostViewReleaseProjectionTest {
     }
   }
 
+  @Test
+  fun `a flick down from past the largest detent moves one detent along`() {
+    withSheet(listOf(0.0, 300.0, 600.0), index = 2, contentTakesTouches = true) { sheet, listener ->
+      sheet.drag(-400f to 400L, 250f to 112L)
+
+      assertEquals(listOf(1), listener.indexChanges)
+    }
+  }
+
   // Presses 100dp above the bottom edge, then moves through (distance px, duration ms) segments
   // and lifts where the last one ends.
   private fun BottomSheetHostView.drag(vararg segments: Pair<Float, Long>) {

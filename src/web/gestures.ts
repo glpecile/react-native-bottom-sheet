@@ -467,7 +467,10 @@ export class SheetGestures {
       return;
     }
 
-    const height = host.hostHeight - host.translateY;
+    // A release past the largest detent resolves as if from that detent, so a
+    // flick down still moves one detent along.
+    const height =
+      host.hostHeight - Math.max(host.translateY, gesture.dragRange.minTy);
     const detents =
       gesture.dragDetents.length === host.detents.length
         ? gesture.dragDetents

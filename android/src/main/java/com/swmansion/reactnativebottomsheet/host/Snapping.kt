@@ -280,8 +280,11 @@ internal class Snapping(
 
   fun settleActivePan(velocity: Float) {
     val maxHeight = state.height.toFloat()
-    val currentHeight = maxHeight - state.sheetContainer.translationY
     val startingIndex = state.panStartingIndex
+    // A release past the largest detent resolves as if from that detent, so a flick down still
+    // moves one detent along.
+    val range = state.activeDragRange ?: draggableRange(startingIndex)
+    val currentHeight = maxHeight - max(state.sheetContainer.translationY, range.start)
     val index =
       state.activeDragDetentSpecs
         ?.takeIf { it.size == state.detentSpecs.size }
